@@ -7,7 +7,7 @@
 :root{--bg:#f6f7f8;--card:#fff;--tx:#1a1a1b;--mu:#6b6f76;--bd:#e3e5e8;--ac:#0b57d0;--acb:#d5e3f7;--chip:#eef0f2;--ok:#17803f;--okb:#dcf3e5;--wa:#a35b00;--wab:#fdecd0;--er:#c0392b;--erb:#fbdcd8;--pu:#6b3fb5;--pub:#e8dcf8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e10;--card:#14181b;--tx:#e8eaed;--mu:#8b9199;--bd:#262b30;--ac:#8ab4f8;--acb:#26384f;--chip:#20252a;--ok:#6fd08f;--okb:#17301f;--wa:#f0b15a;--wab:#3a2a10;--er:#f08a7e;--erb:#3b1c18;--pu:#c4a2f5;--pub:#2e2145}}
 :root[data-theme="dark"]{--bg:#0b0e10;--card:#14181b;--tx:#e8eaed;--mu:#8b9199;--bd:#262b30;--ac:#8ab4f8;--acb:#26384f;--chip:#20252a;--ok:#6fd08f;--okb:#17301f;--wa:#f0b15a;--wab:#3a2a10;--er:#f08a7e;--erb:#3b1c18;--pu:#c4a2f5;--pub:#2e2145}
-*{box-sizing:border-box}html,body{height:auto}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{height:auto;overscroll-behavior-y:contain}#sh{overscroll-behavior:contain}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--bd)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
@@ -50,6 +50,11 @@ textarea{min-height:90px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 90px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:30;display:none;max-width:90%;text-align:center}
 .empty{text-align:center;color:var(--mu);padding:50px 20px}
 h3 .plus{display:inline-grid;width:30px;height:30px;margin-left:8px;vertical-align:middle}.extra{border-top:1px dashed var(--bd);margin-top:10px;padding-top:10px}.xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.xh button{border:0;background:none;cursor:pointer}
+.chip small{opacity:.7;font-size:11.5px;margin-left:2px}
+.hrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.hrow input.t{margin-bottom:0;flex:1;min-width:0}.hrow .ib{flex:none}
+.bkb{display:flex;align-items:center;gap:8px;margin:6px 10px 0;padding:10px 12px;background:var(--wab);color:var(--wa);border-radius:12px;font-size:13.5px}.bkb span{flex:1}.bkb .btn{padding:6px 10px;font-size:13px}.bkb .x{border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
+#toast button{margin-left:10px;border:1px solid currentColor;background:none;color:inherit;border-radius:10px;padding:2px 10px;font-weight:700;font-size:inherit;cursor:pointer}
+.st{width:100%;border-collapse:collapse;font-size:14px}.st th,.st td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--bd)}.st th:first-child,.st td:first-child{text-align:left}.st th{color:var(--mu);font-weight:600;font-size:12.5px}
 </style></head><body>
 <header>
  <div class="top"><h1>Social Tracker</h1>
@@ -58,7 +63,7 @@ h3 .plus{display:inline-grid;width:30px;height:30px;margin-left:8px;vertical-ali
  <input id="q" type="search" placeholder="Search name or handle…">
  <div class="chips" id="chips"></div>
 </header>
-<div class="stats" id="stats"></div>
+<div class="stats" id="stats"></div><div id="bkb"></div>
 <main id="list"></main>
 <button class="fab" data-act="add" aria-label="Add account">+</button>
 <div id="ov"><div id="sh"></div></div><div id="toast"></div>
@@ -69,7 +74,7 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ST={"":"Not yet",followed:"Followed",requested:"Requested",notfound:"Not found"};
 const PL=[["ig","Instagram"],["tt","TikTok"],["vs","VSCO"]];
-const FL=[["all","All"],["ready","Ready to download"],["ttnew","TikTok not followed"],["igdl","IG not downloaded"],["ttdl","TikTok not downloaded"],["unsorted","Downloaded, not sorted"],["req","Requested"],["nf","Not found"]];
+const FL=[["all","All"],["ready","Ready to download"],["ttnew","TikTok not followed"],["igdl","IG not downloaded"],["ttdl","TikTok followed, not downloaded"],["unsorted","Downloaded, not sorted"],["req","Requested"],["ttnf","TikTok not found"],["vsnf","VSCO not found"]];
 const SO=[["az","A to Z"],["new","Newest added"],["last","Recently downloaded"],["stale","Longest since download"]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fd=t=>t==="unknown"?"date unknown":new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
@@ -86,7 +91,7 @@ const every=a=>PL.flatMap(([k])=>accs(a,k));
 const P=(a,key)=>{const[k,i]=key.split(":");return i===undefined?a[k]:a[k+"x"][+i]};
 const byId=id=>S.accounts.find(a=>a.id===id);
 const canGet=(p,v)=>v&&p.s!=="requested"&&!p.dl.length;
-function match(a,f){switch(f){case"ready":return (a.valid&&a.ig.s!=="requested")||(a.igx||[]).some(p=>p.valid&&p.s!=="requested");case"ttnew":return !a.skip&&accs(a,"tt").some(p=>!p.s);case"igdl":return !a.skip&&accs(a,"ig").some(p=>!p.dl.length);case"ttdl":return !a.skip&&accs(a,"tt").some(p=>p.s!=="notfound"&&!p.dl.length);case"unsorted":return every(a).some(p=>p.dl.length&&!p.so);case"req":return every(a).some(p=>p.s==="requested");case"nf":return every(a).some(p=>p.s==="notfound");case"skip":return a.skip;case"nov":return !a.valid;}return true}
+function match(a,f){switch(f){case"ready":return (a.valid&&a.ig.s!=="requested")||(a.igx||[]).some(p=>p.valid&&p.s!=="requested");case"ttnew":return !a.skip&&accs(a,"tt").some(p=>!p.s);case"igdl":return !a.skip&&accs(a,"ig").some(p=>!p.dl.length);case"ttdl":return !a.skip&&accs(a,"tt").some(p=>p.s==="followed"&&!p.dl.length);case"unsorted":return every(a).some(p=>p.dl.length&&!p.so);case"req":return every(a).some(p=>p.s==="requested");case"ttnf":return accs(a,"tt").some(p=>p.s==="notfound");case"vsnf":return accs(a,"vs").some(p=>p.s==="notfound");case"nf":return every(a).some(p=>p.s==="notfound");case"skip":return a.skip;case"nov":return !a.valid;}return true}
 function shown(){const q=$("#q").value.trim().toLowerCase();
  let L=S.accounts.filter(a=>match(a,S.filter)&&(!q||[a.name,a.notes,...every(a).map(p=>p.h)].join(" ").toLowerCase().includes(q)));
  const c={az:(x,y)=>x.name.toLowerCase().localeCompare(y.name.toLowerCase()),new:(x,y)=>y.added.localeCompare(x.added),last:(x,y)=>lastAny(y)-lastAny(x),stale:(x,y)=>(anyDl(x)?lastAny(x):-1)-(anyDl(y)?lastAny(y):-1)};
@@ -99,19 +104,39 @@ function pill(p,l){if(p.s==="notfound")return "";const t=tone(p),m=lastDl(p);
 function dateUnknown(){const now=new Date().toISOString();let n=0; S.accounts.forEach(a=>every(a).forEach(p=>{p.dl=p.dl.map(t=>t==="unknown"?(n++,now):t);if(p.so==="unknown"){p.so=now;n++}}));if(n)save()}
 function render(){
  dateUnknown();
- $("#chips").innerHTML=FL.map(([v,l])=>`<button class="chip ${S.filter===v?"on":""}" data-act="flt" data-v="${v}">${l}</button>`).join("");
+ $("#chips").innerHTML=FL.map(([v,l])=>`<button class="chip ${S.filter===v?"on":""}" data-act="flt" data-v="${v}">${l} <small>${fc(v)}</small></button>`).join("");
  const A=S.accounts,n=(k,f)=>A.filter(a=>f(a[k])).length;
  $("#stats").textContent=`${A.length} accounts · IG ↓ ${n("ig",p=>p.dl.length)} · TikTok followed ${n("tt",p=>p.s==="followed")}, ↓ ${n("tt",p=>p.dl.length)} · VSCO followed ${n("vs",p=>p.s==="followed")}, ↓ ${n("vs",p=>p.dl.length)} · Backup: ${S.lastBackup?fd(S.lastBackup):"never"}`;
+ const lb=S.lastBackup?Date.parse(S.lastBackup):0,days=Math.floor((Date.now()-lb)/864e5);
+ $("#bkb").innerHTML=A.length&&!bkHide&&(!lb||days>=7)?`<div class="bkb"><span>${lb?"Last backup was "+days+" days ago.":"You haven’t backed up yet."}</span><button class="btn pri" data-act="bk">Back up now</button><button class="x" data-act="bkx" aria-label="Hide">✕</button></div>`:"";
  const L=shown();
  $("#list").innerHTML=!L.length?`<div class="empty">${A.length?"Nothing matches.":"No accounts yet. Tap + to add one, or ⋮ then Import from Notepad."}</div>`:
  L.map(a=>S.view==="compact"?`<div class="acc cmp" data-act="open" data-id="${a.id}"><h2>${esc(a.name||"(no name)")}</h2>${PL.filter(([k])=>a[k].s!=="notfound").map(([k,l])=>`<span class="dot t-${tone(a[k])} ${a[k].dl.length?"dl":""}">${l==="Instagram"?"IG":l==="TikTok"?"TT":"VS"}</span>`).join("")}</div>`:
  `<div class="acc" data-act="open" data-id="${a.id}"><h2>${esc(a.name||"(no name)")}</h2>${a.notes?`<div class="n">${esc(a.notes)}</div>`:""}<div class="pls">${PL.map(([k,l])=>pill(a[k],l)).join("")}${["ig","tt"].flatMap(k=>(a[k+"x"]||[]).map((p,i)=>pill(p,(k==="ig"?"Instagram ":"TikTok ")+(i+2)))).join("")}</div>${(a.valid&&a.ig.s!=="requested")||a.tt.hl?`<div class="tags">${a.valid&&a.ig.s!=="requested"?`<span class="tag">✈ Validity checked</span>`:""}${a.tt.hl?`<span class="tag">TikTok highlights: ${{yes:"downloaded",avail:"available",no:"none"}[a.tt.hl]}</span>`:""}</div>`:""}</div>`).join("")}
-function sheet(title,html){$("#sh").innerHTML=`<div class="sh-h"><h2>${title}</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>${html}`;$("#ov").classList.add("show")}
-const closeSheet=()=>$("#ov").classList.remove("show");
-function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3200)}
+function sheet(title,html){if(!$("#ov").classList.contains("show"))history.pushState({sh:1},"");$("#sh").innerHTML=`<div class="sh-h"><h2>${title}</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>${html}`;$("#ov").classList.add("show")}
+let bkHide=false,lastDel=null;
+const fc=v=>S.accounts.filter(a=>match(a,v)).length;
+const profUrl=(k,h)=>{h=String(h||"").trim();if(!h)return"";if(/^https?:\/\//i.test(h))return h;if(/^(www\.)?(instagram\.com|tiktok\.com|vsco\.co)\//i.test(h))return"https://"+h;h=h.replace(/^@/,"").replace(/\s+/g,"");return k==="ig"?"https://www.instagram.com/"+h:k==="tt"?"https://www.tiktok.com/@"+h:"https://vsco.co/"+h};
+const nh=h=>String(h||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/^(instagram\.com|tiktok\.com|vsco\.co)\//,"").replace(/[?#].*$/,"").replace(/\/+$/,"").replace(/^@/,"");
+function dupOf(d){const low=v=>String(v||"").trim().toLowerCase();
+ for(const o of S.accounts){if(o.id===d.id)continue;
+  if(d.name.trim()&&low(o.name)===low(d.name))return`"${d.name.trim()}" is already in the list`;
+  for(const[k,l]of PL){const mine=accs(d,k).map(p=>nh(p.h)).filter(Boolean);
+   const hit=accs(o,k).map(p=>nh(p.h)).filter(Boolean).find(x=>mine.includes(x));
+   if(hit)return`${l} "${hit}" is already under "${o.name||"(no name)"}"`}}
+ return""}
+function stats(){const A=S.accounts,now=Date.now();
+ const rows=[["Followed",p=>p.s==="followed"],["Requested",p=>p.s==="requested"],["Not found",p=>p.s==="notfound"],["Downloaded",p=>p.dl.length>0],["Sorted",p=>p.so&&p.dl.length]];
+ const col=PL.map(([k])=>A.flatMap(a=>accs(a,k)));
+ const ev=A.flatMap(a=>every(a).flatMap(p=>p.dl)).map(ts).filter(Boolean);
+ const wk=ev.filter(t=>now-t<7*864e5).length,mo=ev.filter(t=>now-t<30*864e5).length;
+ sheet("Stats",`<div class="stats" style="padding:0 0 8px">${A.length} accounts</div><table class="st"><tr><th></th>${PL.map(([,l])=>`<th>${l}</th>`).join("")}</tr>${rows.map(([n,f])=>`<tr><td>${n}</td>${col.map(L=>`<td>${L.filter(f).length}</td>`).join("")}</tr>`).join("")}</table><h4>Downloads</h4><div>Last 7 days: <b>${wk}</b> &middot; Last 30 days: <b>${mo}</b></div><h4>Still to do (tap to filter)</h4>${FL.filter(([v])=>v!=="all").map(([v,l])=>`<button class="opt" data-act="stf" data-v="${v}"><span>${l}</span><span>${fc(v)}</span></button>`).join("")}`)}
+const closeSheet=()=>{if($("#ov").classList.contains("show")){$("#ov").classList.remove("show");if(history.state&&history.state.sh)history.back()}};
+addEventListener("popstate",()=>{if($("#ov").classList.contains("show")){if(draft)toast("Changes discarded");draft=null;$("#ov").classList.remove("show")}});
+function toast(m,u,ms){const t=$("#toast");t.innerHTML=esc(m)+(u?' <button data-act="undo">Undo</button>':"");t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",ms||3200)}
 const opt=(act,v,l,on)=>`<button class="opt" data-act="${act}" data-v="${v}"><span>${l}</span><span>${on?"✓":""}</span></button>`;
-function feed(){sheet("Feed options",`<h4>Sort</h4>${SO.map(([v,l])=>opt("srt",v,l,S.sort===v)).join("")}<h4>View</h4>${opt("vw","card","Card",S.view==="card")}${opt("vw","compact","Compact",S.view==="compact")}<h4>Tag colours</h4><div class="fl">${LEG}</div><h4>Filter</h4><div class="fl">${FL.map(([v,l])=>`<button class="chip ${S.filter===v?"on":""}" data-act="flt" data-v="${v}">${l}</button>`).join("")}</div>`)}
-function menu(){sheet("Menu",`${opt("add","","Add account")}${opt("bk","","Back up now (JSON file)")}${opt("addlog","","Add logs from file (keeps existing)")}${opt("rs","","Restore from backup file")}${opt("imp","","Import from Notepad text")}${opt("thm","","Theme: "+(S.theme||"auto")+" (tap to change)")}<div class="stats">Last backup: ${S.lastBackup?fd(S.lastBackup):"never"}. Data lives in this browser, so back up regularly.</div>`)}
+function feed(){sheet("Feed options",`<h4>Sort</h4>${SO.map(([v,l])=>opt("srt",v,l,S.sort===v)).join("")}<h4>View</h4>${opt("vw","card","Card",S.view==="card")}${opt("vw","compact","Compact",S.view==="compact")}<h4>Tag colours</h4><div class="fl">${LEG}</div><h4>Filter</h4><div class="fl">${FL.map(([v,l])=>`<button class="chip ${S.filter===v?"on":""}" data-act="flt" data-v="${v}">${l} <small>${fc(v)}</small></button>`).join("")}</div>`)}
+function menu(){sheet("Menu",`${opt("add","","Add account")}${opt("stats","","Stats")}${opt("bk","","Back up now (JSON file)")}${opt("addlog","","Add logs from file (keeps existing)")}${opt("rs","","Restore from backup file")}${opt("imp","","Import from Notepad text")}${opt("thm","","Theme: "+(S.theme||"auto")+" (tap to change)")}<div class="stats">Last backup: ${S.lastBackup?fd(S.lastBackup):"never"}. Data lives in this browser, so back up regularly.</div>`)}
 function detail(){const a=draft;if(!a)return;
  const blk=(k,l,key)=>{const p=P(a,key),dn=p.dl.length,main=key===k;
   const opts={ig:["followed","requested"],tt:["followed","requested","notfound"],vs:["followed","notfound"]}[k];
@@ -120,7 +145,7 @@ function detail(){const a=draft;if(!a)return;
   const acts=open?`<div class="row">${valid}<button data-act="dl" data-k="${key}" class="${dn?"on":""}">↓ ${dn?"Downloaded":"Download"}</button></div>`:"";
   const log=open&&dn?`<ul class="log">${p.dl.map((t,i)=>`<li><span>↓</span><input class="t" type="date" data-e="${key}.${i}" value="${loc(t)}" style="flex:1;margin:0 8px;width:auto">${dn>1?`<button data-act="rm" data-k="${key}" data-i="${i}" aria-label="Remove">×</button>`:""}</li>`).join("")}</ul><div style="height:8px"></div><div class="row" style="align-items:center"><button data-act="so" data-k="${key}" class="${p.so?"on":""}">${p.so?"✓ Sorted":"Mark sorted"}</button>${p.so?`<input class="t" type="date" data-s="${key}" value="${loc(p.so)}" style="flex:1;margin:0;min-width:150px">`:""}</div>`:"";
   const hl=k==="tt"&&open?`<div class="seg" style="margin-top:10px"><span style="align-self:center;color:var(--mu)">Highlights:</span>${[["no","None"],["avail","Available"],["yes",p.hl==="yes"?"Downloaded":"Download"]].map(([v,t])=>`<button data-act="hl" data-k="${key}" data-v="${v}" class="${p.hl===v?"on":""}">${t}</button>`).join("")}</div>`:"";
-  return `<input class="t" data-f="${key}.h" placeholder="${l} handle or link" value="${esc(p.h)}"><div class="seg">${opts.map(v=>`<button data-act="st" data-k="${key}" data-v="${v}" class="${p.s===v?"on":""}">${ST[v]}</button>`).join("")}</div>${acts}${log}${hl}`};
+  return `<div class="hrow"><input class="t" data-f="${key}.h" placeholder="${l} handle or link" value="${esc(p.h)}"><button class="ib" data-act="go" data-k="${key}" aria-label="Open profile">↗</button></div><div class="seg">${opts.map(v=>`<button data-act="st" data-k="${key}" data-v="${v}" class="${p.s===v?"on":""}">${ST[v]}</button>`).join("")}</div>${acts}${log}${hl}`};
  const sec=([k,l])=>`<section><h3>${l}${k!=="vs"?` <button class="ib plus" data-act="addx" data-k="${k}" aria-label="Add another ${l} account">+</button>`:""}</h3>${blk(k,l,k)}${(a[k+"x"]||[]).map((p,i)=>`<div class="extra"><div class="xh"><b>${l} ${i+2}</b><button class="danger" data-act="rmx" data-k="${k}" data-i="${i}">Remove</button></div>${blk(k,l,k+":"+i)}</div>`).join("")}</section>`;
  sheet(esc(a.name||"New account"),`<input class="t" data-f="name" placeholder="Name or main handle" value="${esc(a.name)}">${PL.map(sec).join("")}<section><div class="row"><button class="danger" data-act="del">Delete account</button></div></section><button class="btn pri" style="width:100%;padding:14px;margin-top:4px" data-act="savea">Save</button>`)}
 let draft=null,when={};
@@ -144,7 +169,7 @@ document.addEventListener("click",async e=>{
  case"open":draft=structuredClone(byId(d.id));when=resetWhen();detail();break;
  case"add":draft=blank();when=resetWhen();detail();break;
  case"now":when[d.k]=nowLocal();detail();break;
- case"savea":{if(!draft.name.trim()){toast("Add a name first");break}const i=S.accounts.findIndex(x=>x.id===draft.id);i<0?S.accounts.push(draft):S.accounts[i]=draft;save();render();draft=null;closeSheet();toast("Saved");break}
+ case"savea":{if(!draft.name.trim()){toast("Add a name first");break}if(!el.dataset.sure){const m=dupOf(draft);if(m){el.dataset.sure=1;el.textContent="Save anyway";toast(m+". Tap Save anyway to keep both.",0,6000);break}}const i=S.accounts.findIndex(x=>x.id===draft.id);i<0?S.accounts.push(draft):S.accounts[i]=draft;save();render();draft=null;closeSheet();toast("Saved");break}
  case"st":P(a,d.k).s=P(a,d.k).s===d.v?"":d.v;re();break;
  case"dl":if(!P(a,d.k).dl.length){P(a,d.k).dl.push(whenISO(d.k));re()}else if(el.dataset.sure){P(a,d.k).dl=[];P(a,d.k).so=null;re()}else{el.dataset.sure=1;el.textContent="Tap again to clear"}break;
  case"dl2":P(a,d.k).dl.push(whenISO(d.k));re();break;
@@ -155,7 +180,12 @@ document.addEventListener("click",async e=>{
  case"skip":a.skip=!a.skip;re();break;case"valid":{const t=d.k.includes(":")?P(a,d.k):a;t.valid=!t.valid;re();break}
  case"addx":(a[d.k+"x"]||=[]).push(Object.assign(mkP(),d.k==="tt"?{hl:""}:{}));re();break;
  case"rmx":if(el.dataset.sure){a[d.k+"x"].splice(+d.i,1);re()}else{el.dataset.sure=1;el.textContent="Tap again to remove"}break;
- case"del":if(el.dataset.sure){S.accounts=S.accounts.filter(x=>x.id!==draft.id);save();render();draft=null;closeSheet()}else{el.dataset.sure=1;el.textContent="Tap again to delete for good"}break;
+ case"del":if(el.dataset.sure){const di=S.accounts.findIndex(x=>x.id===draft.id);lastDel=di<0?null:{a:S.accounts[di],i:di};S.accounts=S.accounts.filter(x=>x.id!==draft.id);save();render();draft=null;closeSheet();if(lastDel)toast("Account deleted",1,8000)}else{el.dataset.sure=1;el.textContent="Tap again to delete"}break;
+ case"undo":if(lastDel){const x=lastDel;lastDel=null;S.accounts.splice(Math.min(x.i,S.accounts.length),0,x.a);save();render();toast("Account restored")}break;
+ case"go":{const u=profUrl(d.k.split(":")[0],P(a,d.k).h);if(!u){toast("Add a handle first");break}window.open(u,"_blank","noopener");break}
+ case"stats":stats();break;
+ case"stf":S.filter=d.v;save();render();closeSheet();break;
+ case"bkx":bkHide=true;render();break;
  case"thm":S.theme=S.theme===""?"dark":S.theme==="dark"?"light":"";if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;save();menu();break;
  case"bk":backup();break;
  case"rs":pick();break;
