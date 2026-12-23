@@ -26,6 +26,7 @@ main{padding:0 10px 90px}
 .pl{display:block;border-radius:10px;padding:7px 4px;font-size:13px;background:var(--chip);text-align:center}
 .pl b{display:block;font-size:13.5px}.pl small{display:block;font-size:11px;opacity:.85}
 .pl.t-followed,.dot.t-followed{background:var(--acb);color:var(--ac)}.pl.t-requested,.dot.t-requested{background:var(--wab);color:var(--wa)}.pl.t-notfound,.dot.t-notfound{background:var(--erb);color:var(--er)}.pl.t-dl,.dot.t-dl{background:var(--pub);color:var(--pu)}.pl.t-sorted,.dot.t-sorted{background:var(--okb);color:var(--ok)}
+.pl.t-ni,.dot.t-ni{background:var(--chip);color:var(--mu);outline:1px dashed var(--mu);outline-offset:-1px}
 .tags{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:11.5px;background:var(--chip);border-radius:6px;padding:2px 7px;color:var(--mu)}
 .cmp{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0;border-radius:0;border-width:0 0 1px}.cmp h2{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:var(--chip);color:var(--mu)}
@@ -74,30 +75,35 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ST={"":"Not yet",followed:"Followed",requested:"Requested",notfound:"Not found"};
 const PL=[["ig","Instagram"],["tt","TikTok"],["vs","VSCO"]];
-const FL=[["all","All"],["ready","Ready to download"],["ttnew","TikTok not followed"],["igdl","IG not downloaded"],["ttdl","TikTok followed, not downloaded"],["unsorted","Downloaded, not sorted"],["req","Requested"],["ttnf","TikTok not found"],["vsnf","VSCO not found"]];
+const FL=[["all","All"],["check","Check Validity"],["ready","Ready to download"],["second","Download Second Account"],["ni","Not Interested"],["ttnew","TikTok not followed"],["igdl","IG not downloaded"],["ttdl","TikTok followed, not downloaded"],["unsorted","Downloaded, not sorted"],["req","Requested"],["ttnf","TikTok not found"],["vsnf","VSCO not found"]];
 const SO=[["az","A to Z"],["new","Newest added"],["last","Recently downloaded"],["stale","Longest since download"]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fd=t=>t==="unknown"?"date unknown":new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
 const mkP=()=>({h:"",s:"",dl:[],so:null});
 const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:"",notes:"",added:new Date().toISOString(),skip:false,valid:false,ig:mkP(),tt:Object.assign(mkP(),{hl:""}),vs:mkP()});
 const ts=t=>t==="unknown"?0:Date.parse(t)||0;
-const tone=p=>p.so&&p.dl.length?"sorted":p.dl.length?"dl":p.s||"none";
-const LEG=[["none","Not yet"],["followed","Followed"],["requested","Requested"],["dl","Downloaded"],["sorted","Downloaded + sorted"]].map(([t,l])=>`<span class="pl t-${t}">${l}</span>`).join("");
+const tone=p=>p.ni?"ni":p.so&&p.dl.length?"sorted":p.dl.length?"dl":p.s||"none";
+const LEG=[["none","Not yet"],["followed","Followed"],["requested","Requested"],["dl","Downloaded"],["sorted","Downloaded + sorted"],["ni","Not interested"]].map(([t,l])=>`<span class="pl t-${t}">${l}</span>`).join("");
 const lastDl=p=>p.dl.reduce((m,t)=>Math.max(m,ts(t)),0);
 const lastAny=a=>Math.max(0,...every(a).map(lastDl));
 const anyDl=a=>every(a).some(p=>p.dl.length);
 const accs=(a,k)=>[a[k],...(a[k+"x"]||[])];
 const every=a=>PL.flatMap(([k])=>accs(a,k));
 const P=(a,key)=>{const[k,i]=key.split(":");return i===undefined?a[k]:a[k+"x"][+i]};
+const k0=key=>key.split(/[:x]/)[0];
 const byId=id=>S.accounts.find(a=>a.id===id);
 const canGet=(p,v)=>v&&p.s!=="requested"&&!p.dl.length;
-function match(a,f){switch(f){case"ready":return (a.valid&&a.ig.s!=="requested")||(a.igx||[]).some(p=>p.valid&&p.s!=="requested");case"ttnew":return !a.skip&&accs(a,"tt").some(p=>!p.s);case"igdl":return !a.skip&&accs(a,"ig").some(p=>!p.dl.length);case"ttdl":return !a.skip&&accs(a,"tt").some(p=>p.s==="followed"&&!p.dl.length);case"unsorted":return every(a).some(p=>p.dl.length&&!p.so);case"req":return every(a).some(p=>p.s==="requested");case"ttnf":return accs(a,"tt").some(p=>p.s==="notfound");case"vsnf":return accs(a,"vs").some(p=>p.s==="notfound");case"nf":return every(a).some(p=>p.s==="notfound");case"skip":return a.skip;case"nov":return !a.valid;}return true}
+const pend=p=>!p.dl.length&&!p.ni;
+const igGot=a=>accs(a,"ig").some(p=>p.dl.length);
+const igNo=a=>accs(a,"ig").some(p=>p.ni)&&!accs(a,"ig").some(pend);
+const igValid=a=>a.valid||(a.igx||[]).some(p=>p.valid);
+function match(a,f){switch(f){case"check":return a.ig.s==="followed"&&!a.ig.ni&&!igGot(a)&&!igValid(a);case"second":return accs(a,"ig").length>1&&igGot(a)&&accs(a,"ig").some(pend);case"ni":return igNo(a);case"ready":return !igGot(a)&&((a.valid&&a.ig.s!=="requested"&&!a.ig.ni)||(a.igx||[]).some(p=>p.valid&&p.s!=="requested"&&!p.ni));case"ttnew":return !a.skip&&accs(a,"tt").some(p=>!p.s);case"igdl":return !a.skip&&accs(a,"ig").some(pend);case"ttdl":return !a.skip&&accs(a,"tt").some(p=>p.s==="followed"&&!p.dl.length);case"unsorted":return every(a).some(p=>p.dl.length&&!p.so);case"req":return every(a).some(p=>p.s==="requested");case"ttnf":return accs(a,"tt").some(p=>p.s==="notfound");case"vsnf":return accs(a,"vs").some(p=>p.s==="notfound");case"nf":return every(a).some(p=>p.s==="notfound");case"skip":return a.skip;case"nov":return !a.valid;}return true}
 function shown(){const q=$("#q").value.trim().toLowerCase();
  let L=S.accounts.filter(a=>match(a,S.filter)&&(!q||[a.name,a.notes,...every(a).map(p=>p.h)].join(" ").toLowerCase().includes(q)));
  const c={az:(x,y)=>x.name.toLowerCase().localeCompare(y.name.toLowerCase()),new:(x,y)=>y.added.localeCompare(x.added),last:(x,y)=>lastAny(y)-lastAny(x),stale:(x,y)=>(anyDl(x)?lastAny(x):-1)-(anyDl(y)?lastAny(y):-1)};
  return L.sort(c[S.sort]||c.az)}
 function sd(t){if(!t||t==="unknown"||!ts(t))return "no date";const d=new Date(t),y=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString("en-GB",y?{day:"numeric",month:"short",year:"2-digit"}:{day:"numeric",month:"short"})}
-const TW={none:"Not yet",followed:"Followed",requested:"Requested",notfound:"Not found",dl:"Downloaded",sorted:"Sorted"};
+const TW={none:"Not yet",followed:"Followed",requested:"Requested",notfound:"Not found",dl:"Downloaded",sorted:"Sorted",ni:"Not interested"};
 function pill(p,l){if(p.s==="notfound")return "";const t=tone(p),m=lastDl(p);
  const sub=t==="sorted"?sd(p.so):p.dl.length?sd(m?new Date(m).toISOString():"unknown"):"\u00a0";
  return `<span class="pl t-${t}"><small>${l}</small><b>${TW[t]}</b><small>${sub}</small></span>`}
@@ -140,9 +146,9 @@ function menu(){sheet("Menu",`${opt("add","","Add account")}${opt("stats","","St
 function detail(){const a=draft;if(!a)return;
  const blk=(k,l,key)=>{const p=P(a,key),dn=p.dl.length,main=key===k;
   const opts={ig:["followed","requested"],tt:["followed","requested","notfound"],vs:["followed","notfound"]}[k];
-  const open=p.s==="followed"||(!p.s&&dn>0);
+  const open=p.s==="followed"||(!p.s&&dn>0)||!!p.ni;
   const valid=k==="ig"?`<button data-act="valid" data-k="${key}" class="${(main?a:p).valid?"on":""}">✈ Validity checked</button>`:"";
-  const acts=open?`<div class="row">${valid}<button data-act="dl" data-k="${key}" class="${dn?"on":""}">↓ ${dn?"Downloaded":"Download"}</button></div>`:"";
+  const acts=open?`<div class="row">${valid}<button data-act="dl" data-k="${key}" class="${dn||p.ni?"on":""}">${p.ni?"✕ Not interested":dn?"↓ Downloaded":"↓ Download"}</button></div>`:"";
   const log=open&&dn?`<ul class="log">${p.dl.map((t,i)=>`<li><span>↓</span><input class="t" type="date" data-e="${key}.${i}" value="${loc(t)}" style="flex:1;margin:0 8px;width:auto">${dn>1?`<button data-act="rm" data-k="${key}" data-i="${i}" aria-label="Remove">×</button>`:""}</li>`).join("")}</ul><div style="height:8px"></div><div class="row" style="align-items:center"><button data-act="so" data-k="${key}" class="${p.so?"on":""}">${p.so?"✓ Sorted":"Mark sorted"}</button>${p.so?`<input class="t" type="date" data-s="${key}" value="${loc(p.so)}" style="flex:1;margin:0;min-width:150px">`:""}</div>`:"";
   const hl=k==="tt"&&open?`<div class="seg" style="margin-top:10px"><span style="align-self:center;color:var(--mu)">Highlights:</span>${[["no","None"],["avail","Available"],["yes",p.hl==="yes"?"Downloaded":"Download"]].map(([v,t])=>`<button data-act="hl" data-k="${key}" data-v="${v}" class="${p.hl===v?"on":""}">${t}</button>`).join("")}</div>`:"";
   return `<div class="hrow"><input class="t" data-f="${key}.h" placeholder="${l} handle or link" value="${esc(p.h)}"><button class="ib" data-act="go" data-k="${key}" aria-label="Open profile">↗</button></div><div class="seg">${opts.map(v=>`<button data-act="st" data-k="${key}" data-v="${v}" class="${p.s===v?"on":""}">${ST[v]}</button>`).join("")}</div>${acts}${log}${hl}`};
@@ -171,7 +177,12 @@ document.addEventListener("click",async e=>{
  case"now":when[d.k]=nowLocal();detail();break;
  case"savea":{if(!draft.name.trim()){toast("Add a name first");break}if(!el.dataset.sure){const m=dupOf(draft);if(m){el.dataset.sure=1;el.textContent="Save anyway";toast(m+". Tap Save anyway to keep both.",0,6000);break}}const i=S.accounts.findIndex(x=>x.id===draft.id);i<0?S.accounts.push(draft):S.accounts[i]=draft;save();render();draft=null;closeSheet();toast("Saved");break}
  case"st":P(a,d.k).s=P(a,d.k).s===d.v?"":d.v;re();break;
- case"dl":if(!P(a,d.k).dl.length){P(a,d.k).dl.push(whenISO(d.k));re()}else if(el.dataset.sure){P(a,d.k).dl=[];P(a,d.k).so=null;re()}else{el.dataset.sure=1;el.textContent="Tap again to clear"}break;
+ case"dl":{const p=P(a,d.k);
+   if(k0(d.k)!=="ig"){if(!p.dl.length){p.dl.push(whenISO());re()}else if(el.dataset.sure){p.dl=[];p.so=null;re()}else{el.dataset.sure=1;el.textContent="Tap again to clear"}break}
+   if(p.ni){if(el.dataset.sure){delete p.ni;re()}else{el.dataset.sure=1;el.textContent="Tap Again to Clear"}}
+   else if(p.dl.length){p.dl=[];p.so=null;p.ni=true;re()}
+   else{p.dl.push(whenISO());re()}
+   break}
  case"dl2":P(a,d.k).dl.push(whenISO(d.k));re();break;
  
  case"so":P(a,d.k).so=P(a,d.k).so?null:whenISO(d.k);re();break;
@@ -213,6 +224,8 @@ function mergeP(p,n){
  (n.dl||[]).forEach(t=>{if(t==="unknown")t=new Date().toISOString();if(!p.dl.some(u=>day(u)===day(t)))p.dl.push(t)});
  p.dl.sort((x,y)=>ts(x)-ts(y));
  if(!p.so&&n.so)p.so=n.so;
+ if(n.ni&&!p.dl.length)p.ni=true;
+ if(p.dl.length)delete p.ni;
  if(n.hl&&(!p.hl||n.hl==="yes"))p.hl=n.hl}
 function addLogs(list){let add=0,upd=0;const low=v=>String(v||"").trim().toLowerCase();
  list.forEach(x=>{const a=byId(x.id)||S.accounts.find(y=>low(y.name)===low(x.name));
